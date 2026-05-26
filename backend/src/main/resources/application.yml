@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: examnexus
+
+  # Database Configuration
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/examnexus}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          batch_size: 100
+          order_inserts: true
+          order_updates: true
+
+  # LangChain4j Configuration
+  langchain4j:
+    # Groq Configuration
+    groq:
+      api-key: ${GROQ_API_KEY}
+      model-name: ${GROQ_MODEL:llama-3.1-8b-instant}
+      temperature: 0.7
+      max-tokens: 1024
+      timeout: 60s
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    connection-timeout: 20000
+
+# Logging Configuration
+logging:
+  level:
+    com.examnexus: INFO
+    dev.langchain4j: INFO
+    org.hibernate.SQL: WARN
+
+# File Upload Configuration
+spring.servlet.multipart:
+  enabled: true
+  max-file-size: 50MB
+  max-request-size: 50MB
+
+# Async Configuration
+spring.task.execution:
+  pool:
+    core-size: 5
+    max-size: 20
+    queue-capacity: 100
+    thread-name-prefix: async-task-
+
+# Application Configuration
+app:
+  embedding:
+    model: all-MiniLM-L6-v2
+    dimension: 384
+    chunk-size: 600
+    chunk-overlap: 80
+    table: examnexus_embeddings
+    min-score: 0.0
+    max-results: 3
+    max-chunk-chars: 1200
+  processing:
+    batch-size: 10
+    max-retries: 3
